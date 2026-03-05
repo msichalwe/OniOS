@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(node:*)",
+      "Bash(gtimeout 8:*)",
+      "WebFetch(domain:www.pickle.com)",
+      "WebSearch",
+      "WebFetch(domain:www.webpronews.com)",
+      "WebFetch(domain:www.eweek.com)",
+      "WebFetch(domain:news.aibase.com)",
+      "WebFetch(domain:toolnavs.com)"
+    ]
+  }
+}
