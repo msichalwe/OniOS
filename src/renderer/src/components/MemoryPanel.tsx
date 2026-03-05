@@ -1,18 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Memory, recallMemories, storeMemory } from '../services/memory'
+import { MemoryBubble, recallMemories, storeMemory, BubbleCategory, CATEGORY_COLORS } from '../services/memory'
 
 interface Props {
   onClose: () => void
 }
 
-const typeColors: Record<Memory['type'], string> = {
-  working: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
-  episodic: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-  semantic: 'text-green-400 bg-green-500/10 border-green-500/20'
-}
-
 export function MemoryPanel({ onClose }: Props) {
-  const [memories, setMemories] = useState<Memory[]>([])
+  const [memories, setMemories] = useState<MemoryBubble[]>([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [newNote, setNewNote] = useState('')
@@ -38,7 +32,7 @@ export function MemoryPanel({ onClose }: Props) {
     load()
   }
 
-  const typeCount = (type: Memory['type']) => memories.filter(m => m.type === type).length
+  const typeCount = (category: BubbleCategory) => memories.filter(m => m.category === category).length
 
   return (
     <div className="absolute inset-0 bg-zinc-900/98 backdrop-blur-xl rounded-2xl border border-white/10 flex flex-col z-50 animate-fade-in">
@@ -47,8 +41,8 @@ export function MemoryPanel({ onClose }: Props) {
         <div className="flex items-center gap-2">
           <span className="text-white text-sm font-semibold">Memory</span>
           <div className="flex gap-1">
-            {(['episodic', 'semantic', 'working'] as Memory['type'][]).map(t => (
-              <span key={t} className={`text-[9px] px-1.5 py-0.5 rounded-md border font-medium ${typeColors[t]}`}>
+            {(['episode', 'note', 'person', 'place', 'preference', 'topic'] as BubbleCategory[]).map(t => (
+              <span key={t} className="text-[9px] px-1.5 py-0.5 rounded-md border font-medium" style={{ color: CATEGORY_COLORS[t], borderColor: CATEGORY_COLORS[t], backgroundColor: `${CATEGORY_COLORS[t]}1A` }}>
                 {t[0].toUpperCase()} {typeCount(t)}
               </span>
             ))}
@@ -120,14 +114,15 @@ export function MemoryPanel({ onClose }: Props) {
   )
 }
 
-function MemoryCard({ memory }: { memory: Memory }) {
+function MemoryCard({ memory }: { memory: MemoryBubble }) {
   const age = formatAge(memory.timestamp)
-  const { type } = memory
+  const category = memory.category
+  const color = CATEGORY_COLORS[category]
 
   return (
     <div className="flex items-start gap-2 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group">
-      <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium flex-shrink-0 mt-0.5 ${typeColors[type]}`}>
-        {type[0].toUpperCase()}
+      <span className="text-[9px] px-1.5 py-0.5 rounded border font-medium flex-shrink-0 mt-0.5" style={{ color, borderColor: color, backgroundColor: `${color}1A` }}>
+        {category[0].toUpperCase()}
       </span>
       <div className="flex-1 min-w-0">
         <p className="text-white/70 text-xs leading-relaxed line-clamp-2">{memory.content}</p>

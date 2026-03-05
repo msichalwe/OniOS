@@ -164,19 +164,25 @@ export async function recallMemories(query: string, limit = 8): Promise<MemoryBu
 // ── Working context ────────────────────────────────────────────────
 
 export async function loadWorkingContext(): Promise<WorkingContext> {
-  return ((await window.api.store.get(STORE_CTX)) as WorkingContext) || {
-    screenContext: null, lastScreenCapture: 0
+  const ctxStr = localStorage.getItem(STORE_CTX)
+  if (ctxStr) {
+    try {
+      return JSON.parse(ctxStr) as WorkingContext
+    } catch (e) {
+      // ignore
+    }
   }
+  return { screenContext: null, lastScreenCapture: 0 }
 }
 
 export async function updateScreenContext(description: string): Promise<void> {
-  await window.api.store.set(STORE_CTX, {
+  localStorage.setItem(STORE_CTX, JSON.stringify({
     screenContext: description, lastScreenCapture: Date.now()
-  } satisfies WorkingContext)
+  } satisfies WorkingContext))
 }
 
 export async function clearWorkingMemory(): Promise<void> {
-  await window.api.store.set(STORE_CTX, { screenContext: null, lastScreenCapture: 0 })
+  localStorage.setItem(STORE_CTX, JSON.stringify({ screenContext: null, lastScreenCapture: 0 }))
 }
 
 // ── AI entity extraction + bubble creation ─────────────────────────

@@ -39,7 +39,7 @@ interface OniState {
   clearMessages: () => void
 }
 
-export const useStore = create<OniState>((set, get) => ({
+export const useStore = create<OniState>((set) => ({
   apiKey: null,
   mode: 'login',
   messages: [],

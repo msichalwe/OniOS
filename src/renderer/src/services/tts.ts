@@ -2,7 +2,7 @@
 // Falls back gracefully if not available
 
 let voiceEnabled = true
-let currentUtterance: SpeechSynthesisUtterance | null = null
+export let currentUtterance: SpeechSynthesisUtterance | null = null
 let preferredVoice: SpeechSynthesisVoice | null = null
 
 function pickVoice(): SpeechSynthesisVoice | null {

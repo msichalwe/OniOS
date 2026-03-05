@@ -15,15 +15,13 @@ const stateConfig: Record<VoiceModeState, { label: string; color: string }> = {
 }
 
 export function VoiceModeOverlay({ state, error, onStop }: Props) {
-  if (state === 'off') return null
-
   const { label, color } = stateConfig[state]
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-4 animate-fade-in">
       {/* Animated orb */}
       <div className="relative flex items-center justify-center">
-        <div className={`absolute w-24 h-24 rounded-full ${color} opacity-20 ${state !== 'off' ? 'animate-ping' : ''}`} />
+        <div className={`absolute w-24 h-24 rounded-full ${color} opacity-20 animate-ping`} />
         <div className={`absolute w-20 h-20 rounded-full ${color} opacity-10 ${state === 'listening' ? 'animate-pulse' : ''}`} />
         <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/30 ${state === 'speaking' ? 'scale-110' : ''} transition-transform`}>
           {state === 'listening' && (
@@ -48,7 +46,7 @@ export function VoiceModeOverlay({ state, error, onStop }: Props) {
 
       <div className="text-center">
         <div className="flex items-center gap-2 justify-center">
-          <span className={`w-2 h-2 rounded-full ${color} ${state !== 'off' && state !== 'error' ? 'animate-pulse' : ''}`} />
+          <span className={`w-2 h-2 rounded-full ${color} ${state !== 'error' ? 'animate-pulse' : ''}`} />
           <span className="text-white/80 text-sm font-medium">{label}</span>
         </div>
         {state === 'listening' && (

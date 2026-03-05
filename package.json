@@ -29,6 +29,7 @@
     "@electron-toolkit/tsconfig": "^1.0.1",
     "@electron-toolkit/utils": "^3.0.0",
     "@tailwindcss/vite": "^4.0.0",
+    "@types/dom-speech-recognition": "^0.0.7",
     "@types/node": "^22.10.7",
     "@types/react": "^19.0.4",
     "@types/react-dom": "^19.0.2",

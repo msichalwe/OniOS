@@ -1,3 +1,4 @@
+/// <reference types="../../preload/index.d.ts" />
 import { useEffect, useCallback, useRef, useState } from 'react'
 import { useStore } from './store'
 import { LoginScreen } from './components/LoginScreen'
@@ -29,8 +30,7 @@ export default function App() {
     apiKey, mode, messages, streamingText, thinkingText,
     setApiKey, setMode,
     addMessage, setThinkingText, appendStreamingText, resetStreaming, commitStreaming,
-    setScreenCapture, setCameraActive, setMicActive,
-    micActive, cameraActive
+    setScreenCapture, setCameraActive, setMicActive
   } = store
 
   const [showMemory, setShowMemory] = useState(false)
