@@ -69,7 +69,7 @@ export class RealtimeSession {
   private ws: WebSocket | null = null
   private micStream: MediaStream | null = null
   private audioCtx: AudioContext | null = null
-  private processor: ScriptProcessorNode | null = null
+  private workletNode: AudioWorkletNode | null = null
   private apiKey: string
 
   public onText: ((text: string) => void) | null = null
@@ -146,29 +146,65 @@ export class RealtimeSession {
     this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true })
     this.audioCtx = new AudioContext({ sampleRate: 24000 })
     const source = this.audioCtx.createMediaStreamSource(this.micStream)
-    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1)
-    source.connect(this.processor)
-    this.processor.connect(this.audioCtx.destination)
 
-    this.processor.onaudioprocess = (e) => {
-      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return
-      const f32 = e.inputBuffer.getChannelData(0)
-      const pcm = new Int16Array(f32.length)
-      for (let i = 0; i < f32.length; i++)
-        pcm[i] = Math.max(-32768, Math.min(32767, f32[i] * 32767))
-      // Encode to base64 in chunks to avoid stack overflow
-      const bytes = new Uint8Array(pcm.buffer)
-      let b64 = ''
-      for (let i = 0; i < bytes.length; i += 8192) {
-        b64 += String.fromCharCode(...bytes.slice(i, i + 8192))
+    const workletCode = `
+      class RecorderProcessor extends AudioWorkletProcessor {
+        process(inputs, outputs, parameters) {
+          const input = inputs[0]
+          if (input.length > 0) {
+            const channelData = input[0]
+            if (channelData && channelData.length > 0) {
+              this.port.postMessage(channelData)
+            }
+          }
+          return true
+        }
       }
-      this.send({ type: 'input_audio_buffer.append', audio: btoa(b64) })
+      registerProcessor('recorder-worklet', RecorderProcessor)
+    `
+    const blob = new Blob([workletCode], { type: 'application/javascript' })
+    const workletUrl = URL.createObjectURL(blob)
+
+    await this.audioCtx.audioWorklet.addModule(workletUrl)
+    URL.revokeObjectURL(workletUrl)
+
+    this.workletNode = new AudioWorkletNode(this.audioCtx, 'recorder-worklet')
+    source.connect(this.workletNode)
+    this.workletNode.connect(this.audioCtx.destination)
+
+    let buffer: number[] = []
+
+    this.workletNode.port.onmessage = (e: MessageEvent<Float32Array>) => {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        buffer = []
+        return
+      }
+
+      const f32 = e.data
+      for (let i = 0; i < f32.length; i++) {
+        buffer.push(Math.max(-32768, Math.min(32767, f32[i] * 32767)))
+      }
+
+      // 4096 samples = roughly 170ms at 24kHz
+      if (buffer.length >= 4096) {
+        const chunk = buffer.splice(0, 4096)
+        const pcm = new Int16Array(chunk)
+        const bytes = new Uint8Array(pcm.buffer)
+        let b64 = ''
+        for (let i = 0; i < bytes.length; i += 8192) {
+          b64 += String.fromCharCode(...bytes.slice(i, i + 8192))
+        }
+        this.send({ type: 'input_audio_buffer.append', audio: btoa(b64) })
+      }
     }
   }
 
   stopMic(): void {
-    this.processor?.disconnect()
-    this.processor = null
+    if (this.workletNode) {
+      this.workletNode.disconnect()
+      this.workletNode.port.close()
+      this.workletNode = null
+    }
     this.micStream?.getTracks().forEach(t => t.stop())
     this.micStream = null
     this.audioCtx?.close()
