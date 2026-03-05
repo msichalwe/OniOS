@@ -28,44 +28,58 @@ export function LoginScreen() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-full p-6 gap-5">
-      {/* Logo */}
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-          <span className="text-3xl font-bold text-white">O</span>
+    <div className="relative flex flex-col items-center justify-center h-full p-6 overflow-hidden bg-zinc-950">
+      {/* Animated Background Orbs */}
+      <div className="absolute top-[-20%] left-[-10%] w-64 h-64 bg-violet-600/30 rounded-full blur-[80px] animate-pulse" style={{ animationDuration: '4s' }} />
+      <div className="absolute bottom-[-10%] right-[-10%] w-64 h-64 bg-fuchsia-600/20 rounded-full blur-[80px] animate-pulse" style={{ animationDuration: '6s', animationDelay: '1s' }} />
+
+      <div className="relative w-full max-w-sm flex flex-col items-center gap-6 z-10 animate-fade-in">
+        {/* Logo Section */}
+        <div className="flex flex-col items-center gap-3 animate-float">
+          <div className="w-20 h-20 rounded-[24px] bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 flex items-center justify-center shadow-2xl shadow-violet-500/40 border border-white/10">
+            <span className="text-4xl font-bold text-white tracking-tighter">O</span>
+          </div>
+          <div className="text-center">
+            <h1 className="text-white text-3xl font-bold tracking-tight mb-1">Oni OS</h1>
+            <p className="text-white/50 text-sm font-medium">Your persistent AI companion</p>
+          </div>
         </div>
-        <h1 className="text-white text-xl font-semibold tracking-tight">Oni</h1>
-        <p className="text-white/50 text-xs text-center">Real-time AI assistant</p>
+
+        {/* Glass Card */}
+        <div className="w-full bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-2xl p-6 shadow-2xl">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <label className="text-white/70 text-xs font-semibold uppercase tracking-wider">OpenAI API Key</label>
+              <input
+                type="password"
+                placeholder="sk-..."
+                value={key}
+                onChange={e => setKey(e.target.value)}
+                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/20 transition-all shadow-inner"
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 flex items-start gap-2 animate-fade-in">
+                <span className="text-red-400 text-sm mt-0.5">⚠️</span>
+                <p className="text-red-400 text-xs font-medium leading-relaxed">{error}</p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || !key.trim()}
+              className="mt-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 hover:from-violet-500 to-fuchsia-600 hover:to-fuchsia-500 text-white text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none hover:-translate-y-0.5 transition-all shadow-lg shadow-violet-500/30 active:scale-[0.98]"
+            >
+              {loading ? 'Initializing Core...' : 'Engage'}
+            </button>
+          </form>
+
+          <p className="mt-5 text-white/30 text-[10px] text-center uppercase tracking-wider font-semibold">
+            Stored securely on local keychain
+          </p>
+        </div>
       </div>
-
-      <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="text-white/60 text-xs font-medium">OpenAI API Key</label>
-          <input
-            type="password"
-            placeholder="sk-..."
-            value={key}
-            onChange={e => setKey(e.target.value)}
-            className="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all"
-          />
-        </div>
-
-        {error && (
-          <p className="text-red-400 text-xs">{error}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading || !key.trim()}
-          className="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 text-white text-sm font-medium disabled:opacity-40 hover:opacity-90 transition-opacity shadow-lg shadow-violet-500/30"
-        >
-          {loading ? 'Connecting...' : 'Start Oni'}
-        </button>
-      </form>
-
-      <p className="text-white/30 text-xs text-center">
-        Your key is stored locally and never sent anywhere else.
-      </p>
     </div>
   )
 }

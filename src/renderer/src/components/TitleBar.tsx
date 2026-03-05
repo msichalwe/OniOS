@@ -42,12 +42,14 @@ export function TitleBar({ onMemoryOpen, voiceModeActive, onVoiceModeToggle }: P
 
   return (
     <div
-      className="flex items-center justify-between px-3 py-2.5 border-b border-white/10 flex-shrink-0"
+      className="relative flex items-center justify-between px-4 py-3 z-10 flex-shrink-0"
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
-      <div className="flex items-center gap-2">
-        <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow shadow-violet-500/30">
-          <span className="text-[10px] font-bold text-white">O</span>
+      {/* Subtle border bottom that spans across */}
+      <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      <div className="flex items-center gap-2.5">
+        <div className="w-6 h-6 rounded-[8px] bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/40 border border-white/20">
+          <span className="text-[11px] font-bold text-white tracking-tighter">O</span>
         </div>
         <span className="text-white text-sm font-semibold tracking-tight">Oni</span>
         <div className="flex items-center gap-1">
@@ -124,11 +126,10 @@ function IconButton({
     <button
       onClick={onClick}
       title={title}
-      className={`w-6 h-6 flex items-center justify-center rounded-md transition-all ${
-        active
+      className={`w-6 h-6 flex items-center justify-center rounded-md transition-all ${active
           ? 'text-violet-400 bg-violet-500/20 border border-violet-500/30'
           : 'text-white/40 hover:text-white hover:bg-white/10'
-      }`}
+        }`}
     >
       {children}
     </button>

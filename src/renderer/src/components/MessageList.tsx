@@ -21,24 +21,26 @@ export function MessageList({ messages, streamingText, thinkingText }: Props) {
       ))}
 
       {thinkingText && (
-        <div className="flex items-start gap-2 px-3 py-1.5 animate-fade-in">
+        <div className="flex items-start gap-3 px-4 py-2 animate-fade-in">
           <Avatar />
-          <div className="bg-white/5 rounded-xl px-3 py-2 border border-white/10 max-w-[85%]">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="text-violet-400 text-[10px] font-medium">thinking</span>
+          <div className="bg-white/[0.03] backdrop-blur-md rounded-2xl rounded-tl-sm px-4 py-3 border border-white/10 shadow-lg max-w-[85%]">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-violet-400 text-[10px] font-bold tracking-wider uppercase">thinking</span>
               <PulseDots />
             </div>
-            <p className="text-white/40 text-xs italic">{thinkingText}</p>
+            <p className="text-white/50 text-xs italic leading-relaxed">{thinkingText}</p>
           </div>
         </div>
       )}
 
       {streamingText && (
-        <div className="flex items-start gap-2 px-3 py-1.5">
+        <div className="flex items-start gap-3 px-4 py-2">
           <Avatar />
-          <div className="bg-white/10 rounded-xl px-3 py-2 border border-violet-500/20 max-w-[85%]">
-            <FormattedText text={streamingText} />
-            <span className="inline-block w-0.5 h-3.5 bg-violet-400 ml-0.5 animate-blink align-middle" />
+          <div className="bg-white/[0.05] backdrop-blur-md rounded-2xl rounded-tl-sm px-4 py-3 border border-violet-500/30 shadow-lg max-w-[85%]">
+            <div className="text-sm text-white/90 leading-relaxed">
+              <FormattedText text={streamingText} />
+              <span className="inline-block w-1 h-3.5 bg-violet-400 ml-1 animate-blink align-middle rounded-full" />
+            </div>
           </div>
         </div>
       )}
@@ -51,13 +53,12 @@ export function MessageList({ messages, streamingText, thinkingText }: Props) {
 function MessageBubble({ message }: { message: Message }) {
   const isUser = message.role === 'user'
   return (
-    <div className={`flex items-start gap-2 px-3 py-1 ${isUser ? 'flex-row-reverse' : ''}`}>
+    <div className={`flex items-start gap-3 px-4 py-2 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
       {!isUser && <Avatar />}
-      <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed ${
-        isUser
-          ? 'bg-violet-600/30 border border-violet-500/30 text-white ml-auto'
-          : 'bg-white/10 border border-white/10 text-white/90'
-      }`}>
+      <div className={`max-w-[85%] px-4 py-3 text-sm leading-relaxed shadow-lg ${isUser
+          ? 'rounded-2xl rounded-tr-sm bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-violet-500/20 ml-auto'
+          : 'rounded-2xl rounded-tl-sm bg-white/[0.04] backdrop-blur-md border border-white/10 text-white/90'
+        }`}>
         <FormattedText text={message.content} />
       </div>
     </div>
@@ -66,8 +67,8 @@ function MessageBubble({ message }: { message: Message }) {
 
 function Avatar() {
   return (
-    <div className="w-5 h-5 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
-      <span className="text-[9px] font-bold text-white">O</span>
+    <div className="w-7 h-7 rounded-[10px] bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-violet-500/40 border border-white/20 mt-1">
+      <span className="text-[12px] font-bold text-white tracking-tighter">O</span>
     </div>
   )
 }

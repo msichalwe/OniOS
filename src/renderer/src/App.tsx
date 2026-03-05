@@ -293,7 +293,9 @@ export default function App() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full h-full flex flex-col bg-zinc-900/95 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden relative">
+    <div className="w-full h-full flex flex-col bg-zinc-950/70 backdrop-blur-3xl rounded-2xl border border-white/10 overflow-hidden relative shadow-2xl">
+      {/* Subtle top inner glow */}
+      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none" />
       {children}
     </div>
   )
@@ -303,20 +305,24 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function EmptyState({ onSend }: { onSend: (text: string) => void }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-3 px-4">
-      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-        <span className="text-2xl font-bold text-white">O</span>
+    <div className="flex-1 flex flex-col items-center justify-center gap-4 px-5 animate-fade-in">
+      <div className="flex flex-col items-center gap-3 animate-float block">
+        <div className="w-16 h-16 rounded-[20px] bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/40 border border-white/20">
+          <span className="text-3xl font-bold text-white tracking-tighter">O</span>
+        </div>
       </div>
-      <div className="text-center">
-        <p className="text-white/80 text-sm font-medium">Hi, I'm Oni</p>
-        <p className="text-white/40 text-xs mt-1">
-          I can see your screen, hear you, and remember our conversations.
+
+      <div className="text-center mt-2">
+        <p className="text-white text-base font-semibold tracking-tight">Hi, I'm Oni</p>
+        <p className="text-white/50 text-xs mt-1.5 leading-relaxed max-w-[200px] mx-auto">
+          I can see your screen, hear your voice, and remember our context.
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-2 w-full mt-1">
+
+      <div className="grid grid-cols-2 gap-2 w-full mt-4">
         {PROMPTS.map(p => (
           <button key={p} onClick={() => onSend(p)}
-            className="text-left px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white/60 text-xs hover:bg-white/10 hover:text-white/80 transition-all"
+            className="text-center px-2 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white/70 text-xs font-medium hover:bg-white/[0.08] hover:text-white transition-all hover:-translate-y-0.5"
           >{p}</button>
         ))}
       </div>

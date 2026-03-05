@@ -18,12 +18,15 @@ export function VoiceModeOverlay({ state, error, onStop }: Props) {
   const { label, color } = stateConfig[state]
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-4 animate-fade-in">
+    <div className="flex-1 flex flex-col items-center justify-center gap-4 animate-fade-in relative">
+      {/* Deep background glow */}
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full ${color} opacity-[0.05] blur-[60px] pointer-events-none`} />
+
       {/* Animated orb */}
-      <div className="relative flex items-center justify-center">
-        <div className={`absolute w-24 h-24 rounded-full ${color} opacity-20 animate-ping`} />
-        <div className={`absolute w-20 h-20 rounded-full ${color} opacity-10 ${state === 'listening' ? 'animate-pulse' : ''}`} />
-        <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/30 ${state === 'speaking' ? 'scale-110' : ''} transition-transform`}>
+      <div className="relative flex items-center justify-center mt-4">
+        <div className={`absolute w-32 h-32 rounded-full ${color} opacity-20 animate-ping`} style={{ animationDuration: '3s' }} />
+        <div className={`absolute w-24 h-24 rounded-full ${color} opacity-30 blur-md ${state === 'listening' ? 'animate-pulse' : ''}`} />
+        <div className={`relative w-20 h-20 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 flex items-center justify-center shadow-[0_0_40px_rgba(139,92,246,0.5)] border border-white/20 ${state === 'speaking' ? 'scale-110' : ''} transition-transform duration-500 ease-out`}>
           {state === 'listening' && (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
@@ -44,25 +47,25 @@ export function VoiceModeOverlay({ state, error, onStop }: Props) {
         </div>
       </div>
 
-      <div className="text-center">
+      <div className="text-center mt-4">
         <div className="flex items-center gap-2 justify-center">
-          <span className={`w-2 h-2 rounded-full ${color} ${state !== 'error' ? 'animate-pulse' : ''}`} />
-          <span className="text-white/80 text-sm font-medium">{label}</span>
+          <span className={`w-2 h-2 rounded-full ${color} ${state !== 'error' ? 'animate-pulse' : ''} shadow-[0_0_8px_${color}]`} />
+          <span className="text-white/90 text-sm font-semibold tracking-wide">{label}</span>
         </div>
         {state === 'listening' && (
-          <p className="text-white/40 text-xs mt-1">Speak naturally — I'm listening</p>
+          <p className="text-white/50 text-xs mt-1.5 font-medium">Speak naturally &mdash; I'm listening</p>
         )}
         {state === 'speaking' && (
-          <p className="text-white/40 text-xs mt-1">Oni is responding...</p>
+          <p className="text-white/50 text-xs mt-1.5 font-medium">Oni is responding...</p>
         )}
         {error && (
-          <p className="text-red-400 text-xs mt-1">{error}</p>
+          <p className="text-red-400 text-xs mt-1.5 font-medium bg-red-500/10 px-3 py-1 rounded-lg inline-block border border-red-500/20">{error}</p>
         )}
       </div>
 
       <button
         onClick={onStop}
-        className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white/60 text-xs hover:bg-white/15 hover:text-white transition-all"
+        className="mt-6 px-5 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white/70 text-sm font-medium hover:bg-white/10 hover:text-white transition-all active:scale-95 shadow-lg"
       >
         Exit voice mode
       </button>
