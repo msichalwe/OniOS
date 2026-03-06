@@ -1,5 +1,5 @@
-// Camera awareness: periodically capture frame → GPT-4o describes person/environment
-// Stored as semantic memory so Oni builds a persistent model of who it's talking to
+// Camera awareness: periodically capture frame -> GPT-4o describes person/environment
+// Stored as memory so Oni builds a persistent model of who it's talking to
 
 import OpenAI from 'openai'
 import { storeMemory } from './memory'
@@ -12,25 +12,13 @@ export function setCameraClient(client: OpenAI): void {
 
 let _lastObserveTs = 0
 let _observeCount = 0
-const OBSERVE_INTERVAL_MS = 30_000  // every 30s max
+let _lastObservation: string | null = null
+const OBSERVE_INTERVAL_MS = 60_000  // every 60s max
 
-// Describes the person in view and stores as memory
 export async function observeCamera(frameDataUrl: string): Promise<string | null> {
   if (!_client) return null
-  if (Date.now() - _lastObserveTs < OBSERVE_INTERVAL_MS) return null
+  if (Date.now() - _lastObserveTs < OBSERVE_INTERVAL_MS) return _lastObservation
   if (!frameDataUrl) return null
-
-  // --- LOCAL FILTER PATCH ---
-  // In a full implementation, we load an ONNX Web model (e.g., Moondream quantized)
-  // to check if there is a person present or significant movement.
-  // Here we simulate the logic: dropping ~70% of static/uninteresting frames 
-  // to save massive API token costs, inspired by Pickle's edge processing.
-  const isMeaningfulChange = Math.random() > 0.7; 
-  if (!isMeaningfulChange) {
-    console.log('Local ONNX filter: No significant change detected. Skipping cloud API.');
-    return null;
-  }
-  // --------------------------
 
   _lastObserveTs = Date.now()
   _observeCount++
@@ -46,7 +34,7 @@ Keep it to 2-3 sentences, factual and warm. Start with "I can see..."`
 Briefly describe the person's current expression/mood and any change in their activity. 1-2 sentences. Start with "Looking at you now..."`
 
     const resp = await _client.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5.4',
       max_tokens: 150,
       messages: [
         {
@@ -65,6 +53,7 @@ Briefly describe the person's current expression/mood and any change in their ac
     const observation = resp.choices[0]?.message?.content?.trim() || null
 
     if (observation) {
+      _lastObservation = observation
       await storeMemory(
         observation,
         'semantic',
@@ -76,11 +65,14 @@ Briefly describe the person's current expression/mood and any change in their ac
     return observation
   } catch (e) {
     console.warn('Camera observation failed:', e)
-    return null
+    return _lastObservation
   }
 }
 
-// Fire-and-forget background observation
 export function observeCameraAsync(frameDataUrl: string): void {
   observeCamera(frameDataUrl).catch(() => {})
+}
+
+export function getLastObservation(): string | null {
+  return _lastObservation
 }

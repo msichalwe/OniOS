@@ -17,8 +17,9 @@ const api = {
   db: {
     getBubbles: (): Promise<any[]> => ipcRenderer.invoke('db-get-bubbles'),
     insertBubble: (bubble: any): Promise<void> => ipcRenderer.invoke('db-insert-bubble', bubble),
-    updateBubbleAccess: (id: string, accessCount: number, lastAccessed: number): Promise<void> => 
-      ipcRenderer.invoke('db-update-bubble-access', id, accessCount, lastAccessed)
+    updateBubbleAccess: (id: string, accessCount: number, lastAccessed: number): Promise<void> =>
+      ipcRenderer.invoke('db-update-bubble-access', id, accessCount, lastAccessed),
+    deleteBubble: (id: string): Promise<void> => ipcRenderer.invoke('db-delete-bubble', id)
   },
 
   // Window controls
@@ -36,6 +37,33 @@ const api = {
     getActiveWindow: (): Promise<{ appName: string; windowTitle: string } | null> =>
       ipcRenderer.invoke('get-active-window'),
     getRunningApps: (): Promise<string[]> => ipcRenderer.invoke('get-running-apps')
+  },
+
+  // Tray sync
+  tray: {
+    sync: (feature: string, enabled: boolean): Promise<void> =>
+      ipcRenderer.invoke('tray-sync', feature, enabled),
+    onToggle: (callback: (feature: string, enabled: boolean) => void) => {
+      const handler = (_event: any, feature: string, enabled: boolean) => callback(feature, enabled)
+      ipcRenderer.on('tray-toggle', handler)
+      return () => ipcRenderer.removeListener('tray-toggle', handler)
+    }
+  },
+
+  // Agentic capabilities
+  agent: {
+    runCommand: (command: string, cwd?: string, timeout?: number): Promise<string> =>
+      ipcRenderer.invoke('agent-run-command', command, cwd, timeout),
+    readFile: (path: string): Promise<string> =>
+      ipcRenderer.invoke('agent-read-file', path),
+    writeFile: (path: string, content: string): Promise<void> =>
+      ipcRenderer.invoke('agent-write-file', path, content),
+    listDirectory: (path: string): Promise<string> =>
+      ipcRenderer.invoke('agent-list-directory', path),
+    openApp: (target: string): Promise<void> =>
+      ipcRenderer.invoke('agent-open-app', target),
+    searchWeb: (query: string): Promise<string> =>
+      ipcRenderer.invoke('agent-search-web', query)
   }
 }
 

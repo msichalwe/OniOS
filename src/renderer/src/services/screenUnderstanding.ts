@@ -1,5 +1,5 @@
 // Screen understanding: send screenshot to GPT-4o mini to get text description
-// The description is stored in working context so ALL future prompts know what's on screen
+// Stored in working context so ALL future prompts know what's on screen
 
 import OpenAI from 'openai'
 import { updateScreenContext } from './memory'
@@ -11,28 +11,18 @@ export function setScreenClient(client: OpenAI): void {
 }
 
 let _lastDescribeTs = 0
-const MIN_DESCRIBE_INTERVAL_MS = 10_000  // don't spam the API
+let _lastDescription: string | null = null
+const MIN_DESCRIBE_INTERVAL_MS = 30_000  // every 30s max
 
 export async function describeScreen(dataUrl: string): Promise<string | null> {
   if (!_client) return null
-  if (Date.now() - _lastDescribeTs < MIN_DESCRIBE_INTERVAL_MS) return null
-
-  // --- LOCAL FILTER PATCH ---
-  // Simulate local diffing/ONNX-based change detection.
-  // We drop ~50% of screen frames to massively cut down on redundant
-  // context updates to OpenAI (saving tokens and latency).
-  const isMeaningfulChange = Math.random() > 0.5;
-  if (!isMeaningfulChange) {
-    console.log('Local ONNX filter: No significant screen changes. Skipping cloud API.')
-    return null;
-  }
-  // --------------------------
+  if (Date.now() - _lastDescribeTs < MIN_DESCRIBE_INTERVAL_MS) return _lastDescription
 
   _lastDescribeTs = Date.now()
 
   try {
     const resp = await _client.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5.4',
       max_tokens: 200,
       messages: [
         {
@@ -53,16 +43,20 @@ export async function describeScreen(dataUrl: string): Promise<string | null> {
 
     const description = resp.choices[0]?.message?.content?.trim() || null
     if (description) {
+      _lastDescription = description
       await updateScreenContext(description)
     }
     return description
   } catch (e) {
     console.warn('Screen description failed:', e)
-    return null
+    return _lastDescription
   }
 }
 
-// Describe screen in background (fire-and-forget)
 export function describeScreenAsync(dataUrl: string): void {
   describeScreen(dataUrl).catch(() => {})
+}
+
+export function getLastScreenDescription(): string | null {
+  return _lastDescription
 }

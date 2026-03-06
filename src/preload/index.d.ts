@@ -32,6 +32,7 @@ declare global {
         getBubbles: () => Promise<any[]>
         insertBubble: (bubble: any) => Promise<void>
         updateBubbleAccess: (id: string, accessCount: number, lastAccessed: number) => Promise<void>
+        deleteBubble: (id: string) => Promise<void>
       }
       window: {
         minimize: () => Promise<void>
@@ -45,7 +46,18 @@ declare global {
         getActiveWindow: () => Promise<{ appName: string; windowTitle: string } | null>
         getRunningApps: () => Promise<string[]>
       }
+      tray: {
+        sync: (feature: string, enabled: boolean) => Promise<void>
+        onToggle: (callback: (feature: string, enabled: boolean) => void) => () => void
+      }
+      agent: {
+        runCommand: (command: string, cwd?: string, timeout?: number) => Promise<string>
+        readFile: (path: string) => Promise<string>
+        writeFile: (path: string, content: string) => Promise<void>
+        listDirectory: (path: string) => Promise<string>
+        openApp: (target: string) => Promise<void>
+        searchWeb: (query: string) => Promise<string>
+      }
     }
   }
 }
-
